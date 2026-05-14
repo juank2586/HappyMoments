@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { Swiper, SwiperSlide } from 'swiper/react';
-import { Navigation, Pagination, A11y } from 'swiper/modules';
+import { Navigation, A11y } from 'swiper/modules';
 import { ProductCard } from '../../components/common/ProductCard';
 import { Modal } from '../../components/common/Modal';
 import { products } from '../../data/products';
 import type { Product } from '../../types';
 import 'swiper/css';
 import 'swiper/css/navigation';
-import 'swiper/css/pagination';
 import styles from './Products.module.css';
 
 export const Products: React.FC = () => {
@@ -24,27 +23,26 @@ export const Products: React.FC = () => {
   return (
     <section id="products" className={styles.products}>
       <div className={styles.container}>
-        <h2 className={styles.title}>Regalos Destacados</h2>
+        <h2 className={styles.title}>Productos Destacados</h2>
         <p className={styles.subtitle}>
           Cada pieza fue seleccionada para hacer de tu regalo algo verdaderamente especial.
           Desde cajas premium hasta detalles artesanales.
         </p>
 
         <Swiper
-          modules={[Navigation, Pagination, A11y]}
+          modules={[Navigation, A11y]}
           spaceBetween={24}
           slidesPerView={1}
           navigation
-          pagination={{ clickable: true }}
           breakpoints={{
             480: {
-              slidesPerView: 2,
-            },
-            768: {
               slidesPerView: 3,
             },
-            1024: {
+            768: {
               slidesPerView: 4,
+            },
+            1024: {
+              slidesPerView: 5,
             },
           }}
           className={styles.swiper}

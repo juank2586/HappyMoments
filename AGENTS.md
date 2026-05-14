@@ -46,7 +46,7 @@ El objetivo principal es construir una landing page moderna, clara, visual y fá
 Usar una estructura separada y escalable, organizada por dominio y responsabilidad:
 
 ```bash
-front/
+fronted/
 └──src/
     ├── assets/
     │   ├── images/
