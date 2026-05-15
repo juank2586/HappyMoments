@@ -1,20 +1,15 @@
+import { BrowserRouter } from 'react-router-dom';
 import { Navbar } from './components/common/Navbar';
-import { Hero } from './sections/Hero';
-import { About } from './sections/About';
-import { Products } from './sections/Products';
-import { Contact } from './sections/Contact';
+import { AppRoutes } from './routes';
 
 function App() {
   return (
-    <>
+    <BrowserRouter>
       <Navbar />
       <main>
-        <Hero />
-        <About />
-        <Products />
-        <Contact />
+        <AppRoutes />
       </main>
-    </>
+    </BrowserRouter>
   );
 }
 

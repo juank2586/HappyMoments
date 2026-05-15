@@ -65,6 +65,14 @@
   width: 100%;
 }
 
+.navLink.active {
+  color: var(--color-primary);
+}
+
+.navLink.active::after {
+  width: 100%;
+}
+
 .menuToggle {
   display: none;
   width: 30px;

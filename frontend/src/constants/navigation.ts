@@ -1,8 +1,8 @@
 import type { NavItem } from '../types';
 
 export const NAV_ITEMS: NavItem[] = [
-  { label: 'Inicio', href: '#hero' },
-  { label: 'Sobre nosotros', href: '#about' },
-  { label: 'Productos', href: '#products' },
-  { label: 'Contacto', href: '#contact' },
+  { label: 'Inicio', path: '/', sectionId: 'hero' },
+  { label: 'Sobre nosotros', path: '/about', sectionId: 'about' },
+  { label: 'Productos', path: '/products', sectionId: 'products' },
+  { label: 'Contacto', path: '/contact', sectionId: 'contact' },
 ];

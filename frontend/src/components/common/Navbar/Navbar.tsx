@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import { NAV_ITEMS } from '../../../constants/navigation';
 import styles from './Navbar.module.css';
 
@@ -19,21 +20,16 @@ export const Navbar: React.FC = () => {
     setIsMenuOpen(!isMenuOpen);
   };
 
-  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
-    e.preventDefault();
-    const element = document.querySelector(href);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-      setIsMenuOpen(false);
-    }
+  const handleMenuClose = () => {
+    setIsMenuOpen(false);
   };
 
   return (
     <nav className={`${styles.navbar} ${isScrolled ? styles.scrolled : ''}`}>
       <div className={styles.container}>
-        <a href="#hero" className={styles.logo} onClick={(e) => handleLinkClick(e, '#hero')}>
+        <Link to="/" className={styles.logo}>
           Gozzo
-        </a>
+        </Link>
 
         <button
           className={styles.menuToggle}
@@ -46,14 +42,16 @@ export const Navbar: React.FC = () => {
 
         <ul className={`${styles.navLinks} ${isMenuOpen ? styles.open : ''}`}>
           {NAV_ITEMS.map((item) => (
-            <li key={item.href}>
-              <a
-                href={item.href}
-                className={styles.navLink}
-                onClick={(e) => handleLinkClick(e, item.href)}
+            <li key={item.path}>
+              <NavLink
+                to={item.path}
+                className={({ isActive }) =>
+                  `${styles.navLink} ${isActive ? styles.active : ''}`
+                }
+                onClick={handleMenuClose}
               >
                 {item.label}
-              </a>
+              </NavLink>
             </li>
           ))}
         </ul>
