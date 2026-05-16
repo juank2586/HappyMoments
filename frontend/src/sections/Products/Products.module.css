@@ -81,3 +81,18 @@
   padding: var(--spacing-xs) var(--spacing-sm);
   border-radius: var(--border-radius-sm);
 }
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 300px;
+  color: var(--color-text-light);
+  font-size: 1rem;
+}
+
+.error {
+  text-align: center;
+  color: var(--color-error);
+  padding: var(--spacing-lg);
+}

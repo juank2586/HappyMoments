@@ -5,6 +5,21 @@ export interface Product {
   price: number;
   image: string;
   category?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface ProductsResponse {
+  currentPage: number;
+  sizePage: number;
+  totalItem: number;
+  data: Product[];
+}
+
+export interface PaginationParams {
+  page: number;
+  limit: number;
+  category?: string;
 }
 
 export interface NavItem {
