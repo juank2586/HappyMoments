@@ -4,7 +4,7 @@
 
 Este proyecto corresponde al sitio web oficial de **Gozzo**, un emprendimiento enfocado en ofrecer productos para ocasiones especiales como cumpleaños, fechas especiales, obsequios y eventos.
 
-El objetivo principal es construir una landing page moderna, clara, visual y fácil de mantener, desarrollada con **HTML, CSS y React con TypeScript**, siguiendo principios de **Clean Code**, escalabilidad y buenas prácticas de desarrollo frontend.
+El objetivo principal es construir una landing page moderna, clara, visual y fácil de mantener, desarrollada con **React, TypeScript y Vite** en el frontend, y **Next.js, Prisma y MySQL** en el backend, siguiendo principios de **Clean Code**, escalabilidad y buenas prácticas de desarrollo.
 
 ## Objetivos funcionales
 
@@ -14,24 +14,35 @@ El objetivo principal es construir una landing page moderna, clara, visual y fá
   - nombre del producto,
   - descripción,
   - precio.
-- Incluir un menú principal estático con estas opciones:
-  - Inicio.
-  - Sobre nosotros.
-  - Productos.
-  - Contacto.
+- Incluir un menú principal con navegación por rutas:
+  - Inicio (`/`).
+  - Sobre nosotros (`/about`).
+  - Productos (`/products`).
+  - Contacto (`/contact`).
+- Permitir filtrar productos por categoría.
+- Cargar productos con paginación infinita desde el API.
 - Mantener una experiencia visual cálida, elegante y orientada a conversiones.
 
 ## Stack tecnológico
 
-- HTML5.
-- CSS3.
-- React.
+### Frontend
+- React 19 con TypeScript.
+- Vite como bundler.
+- React Router DOM v7 para navegación con History API.
+- Swiper JS para el carrusel de productos.
+- CSS Modules para estilos encapsulados.
+- Fetch API para consumo del backend.
+
+### Backend
+- Next.js (App Router).
+- Prisma ORM.
+- MySQL (Hostinger).
 - TypeScript.
-- Vite o el bundler definido por el proyecto.
-- Opcionalmente, preferiblemente utilizar pnpm, solo en paquetes confiables ejecutar npx.
-- Opcionalmente, configura minimunReleaseAge 1440 minutos en pnpm
-- Opcionalmente, librería swiper js para el carrusel de imagenes de productos.
-- Opcionalmente, una solución de estilos modular o CSS Modules si se requiere mejor encapsulación.
+
+### Herramientas
+- pnpm como package manager.
+- ESLint y TypeScript para linting y tipos.
+- Variables de entorno con `.env.local`.
 
 ## Principios de desarrollo
 
@@ -56,8 +67,9 @@ fronted/
     │   ├── common/
     │   │   ├── Button/
     │   │   ├── Modal/
-    │   │   ├── Slider/
-    │   │   └── Navbar/
+    │   │   ├── Navbar/
+    │   │   ├── ProductCard/
+    │   │   └── CategoryFilter/
     │   ├── layout/
     │   │   ├── Header/
     │   │   ├── Footer/
@@ -120,6 +132,29 @@ type Product = {
   price: number;
   image: string;
   category?: string;
+  createdAt?: string;
+  updatedAt?: string;
+};
+```
+
+### Respuesta del API de productos
+
+```ts
+type ProductsResponse = {
+  currentPage: number;
+  sizePage: number;
+  totalItem: number;
+  data: Product[];
+};
+```
+
+### Navegación
+
+```ts
+type NavItem = {
+  label: string;
+  path: string;
+  sectionId: string;
 };
 ```
 
@@ -131,6 +166,8 @@ type Product = {
 - Debe evitar re-renderizados innecesarios.
 - Las imágenes deben incluir texto alternativo descriptivo.
 - El componente debe ser accesible desde teclado y usable en dispositivos móviles.
+- Debe implementar paginación infinita: cargar la siguiente página automáticamente cuando el usuario se aproxime a los últimos 3 slides.
+- Debe consumir productos desde el API del backend.
 
 ## Comportamiento del modal
 
@@ -163,7 +200,9 @@ El menú principal debe ser estático y fijo en la parte superior si el diseño 
 ### Reglas del menú
 
 - Debe ser responsive.
-- Debe usar anclas o navegación interna si se trata de una landing page de una sola vista.
+- Debe usar rutas reales con History API (ej: `/`, `/about`, `/products`, `/contact`).
+- Debe mantener scroll suave automático al navegar entre secciones.
+- Debe soportar deep linking (acceso directo a rutas como `/products`).
 - Debe mantenerse coherente con la identidad visual de Gozzo.
 - Debe incluir estados visuales para hover, focus y active.
 
@@ -188,6 +227,44 @@ Formulario o información de contacto, redes sociales, WhatsApp o correo.
 - Priorizar legibilidad, contraste adecuado y jerarquía visual clara.
 - Las imágenes deben ser protagonistas.
 - No sobrecargar el diseño con demasiados efectos o animaciones.
+
+## API y Servicios
+
+### Endpoints del Backend
+
+- `GET /api/products` - Obtiene productos con paginación y filtro opcional por categoría.
+  - Parámetros: `page` (número), `limit` (número), `category` (opcional).
+  - Respuesta: `{ currentPage, sizePage, totalItem, data: Product[] }`
+- `GET /api/products/:id` - Obtiene un producto específico por ID.
+- `GET /api/categories` - Obtiene todas las categorías disponibles.
+
+### Variables de Entorno
+
+El frontend utiliza variables de entorno para configurar la URL del API:
+
+```bash
+# frontend/.env.local
+VITE_API_URL=http://localhost:3000
+```
+
+### Servicios del Frontend
+
+- `productService` - Maneja las llamadas HTTP al API de productos.
+  - `getProducts(page, limit, category)` - Obtiene productos con paginación.
+  - `getProductById(id)` - Obtiene un producto por ID.
+  - `getCategories()` - Obtiene lista de categorías.
+
+### Hooks Personalizados
+
+- `useProducts` - Hook para manejar el estado de productos con paginación infinita.
+  - Parámetros: `initialCategory`, `pageSize`.
+  - Retorna: `products`, `loading`, `error`, `hasMore`, `loadMore`, `refresh`, `setCategory`, `currentCategory`.
+- `useScrollToSection` - Hook para scroll automático a secciones al navegar entre rutas.
+
+### Componentes de UI
+
+- `CategoryFilter` - Componente para filtrar productos por categoría.
+  - Props: `categories`, `currentCategory`, `onCategoryChange`.
 
 ## Accesibilidad
 
