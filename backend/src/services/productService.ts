@@ -2,6 +2,7 @@ import { prisma } from '@/lib/prisma';
 import { Product, ProductsResponse } from '@/types/product';
 import { validatePaginationInput, sanitizeCategory, sanitizeProductId } from '@/lib/validation';
 import { generateSkip } from '@/lib/utils';
+import { API_CONFIG } from '@/constants/config';
 
 export class ProductService {
   static async getAll(
@@ -53,5 +54,53 @@ export class ProductService {
     });
 
     return product as Product | null;
+  }
+
+  static buildImageUrl(imagePath: string): string {
+    if (!imagePath) return '';
+    if (imagePath.startsWith('http')) return imagePath;
+    return `${API_CONFIG.DOMAIN}${imagePath}`;
+  }
+
+  static async create(data: { name: string; description: string; price: number; image: string; category?: string | null }): Promise<Product> {
+    const fullImageUrl = this.buildImageUrl(data.image);
+    
+    const product = await prisma.product.create({
+      data: {
+        name: data.name,
+        description: data.description,
+        price: data.price,
+        image: fullImageUrl,
+        category: data.category || null,
+      },
+    });
+
+    return product as Product;
+  }
+
+  static async update(id: string, data: { name?: string; description?: string; price?: number; image?: string; category?: string | null }): Promise<Product> {
+    const sanitizedId = sanitizeProductId(id);
+    if (!sanitizedId) throw new Error('ID inválido');
+
+    const updateData: any = {};
+    if (data.name) updateData.name = data.name;
+    if (data.description) updateData.description = data.description;
+    if (data.price !== undefined) updateData.price = data.price;
+    if (data.image) updateData.image = this.buildImageUrl(data.image);
+    if (data.category !== undefined) updateData.category = data.category;
+
+    const product = await prisma.product.update({
+      where: { id: sanitizedId },
+      data: updateData,
+    });
+
+    return product as Product;
+  }
+
+  static async delete(id: string): Promise<void> {
+    const sanitizedId = sanitizeProductId(id);
+    if (!sanitizedId) throw new Error('ID inválido');
+
+    await prisma.product.delete({ where: { id: sanitizedId } });
   }
 }

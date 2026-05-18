@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 
 const allowedOrigins = [
   'http://localhost:5173',
-  'http://localhost:3001',
+  'http://localhost:3000',
 ];
 
 export function middleware(request: NextRequest) {

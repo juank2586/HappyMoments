@@ -14,7 +14,7 @@ import styles from './Products.module.css';
 export const Products: React.FC = () => {
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const [categories, setCategories] = useState<string[]>([]);
-  const { products, loading, error, hasMore, loadMore, setCategory, currentCategory } = useProducts({ pageSize: 10 });
+  const { products, loading, error, hasMore, loadMore, refresh, setCategory, currentCategory } = useProducts({ pageSize: 10 });
 
   useEffect(() => {
     const loadCategories = async () => {
@@ -26,7 +26,8 @@ export const Products: React.FC = () => {
       }
     };
     loadCategories();
-  }, []);
+    refresh();
+  }, [refresh]);
 
   const handleProductClick = (product: Product) => {
     setSelectedProduct(product);
@@ -37,8 +38,8 @@ export const Products: React.FC = () => {
   };
 
   const handleSlideChange = (swiper: { activeIndex: number; slides: { length: number } }) => {
-    const threshold = swiper.slides.length - 3;
-    if (threshold > 0 && swiper.activeIndex >= threshold && hasMore && !loading) {
+    const slidesRemaining = swiper.slides.length - swiper.activeIndex - 1;
+    if (slidesRemaining <= 4 && hasMore && !loading) {
       loadMore();
     }
   };
@@ -76,8 +77,11 @@ export const Products: React.FC = () => {
           spaceBetween={24}
           slidesPerView={1}
           navigation
-          onSlideChangeTransitionEnd={handleSlideChange}
+          onSlideChange={handleSlideChange}
           breakpoints={{
+            360: {
+              slidesPerView: 2,
+            },
             480: {
               slidesPerView: 3,
             },

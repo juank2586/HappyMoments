@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -136,6 +137,19 @@ function generateProducts() {
 }
 
 async function main() {
+  console.log('Creando usuario admin...');
+  const hashedPassword = await bcrypt.hash('Gozzo2024!', 10);
+  await prisma.user.upsert({
+    where: { email: 'admin@gozzo.com' },
+    update: {},
+    create: {
+      email: 'admin@gozzo.com',
+      password: hashedPassword,
+      name: 'Administrador',
+    },
+  });
+  console.log('Usuario admin creado: admin@gozzo.com / Gozzo2024!');
+
   console.log('Generando productos...');
   const products = generateProducts();
 

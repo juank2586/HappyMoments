@@ -66,14 +66,9 @@ export const useProducts = (options: UseProductsOptions = {}): UseProductsReturn
   }, [pageSize]);
 
   const loadMore = useCallback(async () => {
-    const totalLoaded = products.length;
-    const threshold = pageSize * 2;
-    
-    if (totalLoaded >= totalItems) return;
-    if (totalLoaded >= threshold) {
-      await fetchProducts(currentPage + 1, true);
-    }
-  }, [products.length, totalItems, currentPage, pageSize, fetchProducts]);
+    if (products.length >= totalItems) return;
+    await fetchProducts(currentPage + 1, true);
+  }, [products.length, totalItems, currentPage, fetchProducts]);
 
   const refresh = useCallback(async () => {
     setProducts([]);

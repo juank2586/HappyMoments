@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { ProductService } from '@/services/productService';
-import { errorHandler, NotFoundError } from '@/lib/errorHandler';
+import { errorHandler, NotFoundError, ValidationError } from '@/lib/errorHandler';
 import { sanitizeString } from '@/lib/validation';
 
 export async function GET(request: NextRequest) {
@@ -22,6 +22,29 @@ export async function GET(request: NextRequest) {
         'Cache-Control': 'public, s-maxage=60, stale-while-revalidate=300',
       },
     });
+  } catch (error) {
+    const { statusCode, message } = errorHandler(error);
+    return NextResponse.json({ error: message }, { status: statusCode });
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const body = await request.json();
+
+    if (!body.name || !body.description || body.price === undefined || !body.image) {
+      throw new ValidationError('Faltan datos requeridos: name, description, price, image');
+    }
+
+    const product = await ProductService.create({
+      name: body.name,
+      description: body.description,
+      price: body.price,
+      image: body.image,
+      category: body.category || null,
+    });
+
+    return NextResponse.json(product, { status: 201 });
   } catch (error) {
     const { statusCode, message } = errorHandler(error);
     return NextResponse.json({ error: message }, { status: statusCode });

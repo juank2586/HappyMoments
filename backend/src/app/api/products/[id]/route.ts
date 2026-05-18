@@ -32,3 +32,51 @@ export async function GET(
     return NextResponse.json({ error: message }, { status: statusCode });
   }
 }
+
+export async function PUT(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id: rawId } = await params;
+    const id = sanitizeProductId(rawId);
+
+    if (!id) {
+      throw new ValidationError('ID de producto inválido');
+    }
+
+    const body = await request.json();
+
+    if (!body.name && !body.description && body.price === undefined && !body.image && body.category === undefined) {
+      throw new ValidationError('No hay datos para actualizar');
+    }
+
+    const product = await ProductService.update(id, body);
+
+    return NextResponse.json(product, { status: 200 });
+  } catch (error) {
+    const { statusCode, message } = errorHandler(error);
+    return NextResponse.json({ error: message }, { status: statusCode });
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id: rawId } = await params;
+    const id = sanitizeProductId(rawId);
+
+    if (!id) {
+      throw new ValidationError('ID de producto inválido');
+    }
+
+    await ProductService.delete(id);
+
+    return NextResponse.json({ success: true }, { status: 200 });
+  } catch (error) {
+    const { statusCode, message } = errorHandler(error);
+    return NextResponse.json({ error: message }, { status: statusCode });
+  }
+}
