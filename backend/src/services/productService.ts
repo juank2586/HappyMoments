@@ -3,6 +3,8 @@ import { Product, ProductsResponse } from '@/types/product';
 import { validatePaginationInput, sanitizeCategory, sanitizeProductId } from '@/lib/validation';
 import { generateSkip } from '@/lib/utils';
 import { API_CONFIG } from '@/constants/config';
+import { unlink } from 'fs/promises';
+import path from 'path';
 
 export class ProductService {
   static async getAll(
@@ -100,6 +102,22 @@ export class ProductService {
   static async delete(id: string): Promise<void> {
     const sanitizedId = sanitizeProductId(id);
     if (!sanitizedId) throw new Error('ID inválido');
+
+    const product = await prisma.product.findUnique({ where: { id: sanitizedId } });
+    
+    if (product?.image) {
+      const domain = API_CONFIG.DOMAIN;
+      const localPath = product.image.replace(domain, '');
+      
+      if (!product.image.startsWith('http') || product.image.includes(domain)) {
+        const filePath = path.join(process.cwd(), 'public', localPath);
+        try {
+          await unlink(filePath);
+        } catch (err) {
+          console.warn('No se pudo eliminar la imagen:', filePath);
+        }
+      }
+    }
 
     await prisma.product.delete({ where: { id: sanitizedId } });
   }

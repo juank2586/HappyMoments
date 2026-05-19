@@ -4,6 +4,7 @@ import type { NextRequest } from 'next/server';
 const allowedOrigins = [
   'http://localhost:5173',
   'http://localhost:3000',
+  process.env.ALLOW_CORS_DOMAIN
 ];
 
 export function middleware(request: NextRequest) {

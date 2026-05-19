@@ -1,15 +1,15 @@
-import { BrowserRouter } from 'react-router-dom';
+import { HashRouter } from 'react-router-dom';
 import { Navbar } from './components/common/Navbar';
 import { AppRoutes } from './routes';
 
 function App() {
   return (
-    <BrowserRouter>
+    <HashRouter>
       <Navbar />
       <main>
         <AppRoutes />
       </main>
-    </BrowserRouter>
+    </HashRouter>
   );
 }
 
