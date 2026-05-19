@@ -17,7 +17,6 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(true);
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState<Product | null>(null);
-  const [uploading, setUploading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [formData, setFormData] = useState({
@@ -27,6 +26,7 @@ export default function AdminDashboard() {
     image: '',
     category: '',
   });
+  const [imageFile, setImageFile] = useState<File | null>(null);
 
   useEffect(() => {
     loadData();
@@ -52,6 +52,7 @@ export default function AdminDashboard() {
   const openCreateModal = () => {
     setEditingProduct(null);
     setFormData({ name: '', description: '', price: '', image: '', category: '' });
+    setImageFile(null);
     setShowModal(true);
   };
 
@@ -64,10 +65,11 @@ export default function AdminDashboard() {
       image: product.image,
       category: product.category || '',
     });
+    setImageFile(null);
     setShowModal(true);
   };
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -82,48 +84,46 @@ export default function AdminDashboard() {
       return;
     }
 
-    setUploading(true);
-    try {
-      const formDataUpload = new FormData();
-      formDataUpload.append('file', file);
-
-      const res = await fetch('/api/admin/upload', {
-        method: 'POST',
-        body: formDataUpload,
-      });
-
-      const data = await res.json();
-      if (data.url) {
-        setFormData((prev) => ({ ...prev, image: data.url }));
-      } else if (data.error) {
-        alert(data.error);
-      }
-    } catch (err) {
-      alert('Error al subir imagen');
-    } finally {
-      setUploading(false);
-    }
+    setImageFile(file);
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      setFormData((prev) => ({ ...prev, image: e.target?.result as string }));
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const payload = {
-      name: formData.name,
-      description: formData.description,
-      price: parseFloat(formData.price),
-      image: formData.image,
-      category: formData.category || null,
-    };
+    if (!imageFile && !formData.image) {
+      alert('La imagen es requerida');
+      return;
+    }
+
+    const submitData = new FormData();
+    submitData.append('name', formData.name);
+    submitData.append('description', formData.description);
+    submitData.append('price', formData.price);
+    submitData.append('category', formData.category);
+
+    if (imageFile) {
+      submitData.append('image', imageFile);
+    }
 
     try {
-      const url = editingProduct ? `/api/products/${editingProduct.id}` : '/api/products';
+      const url = editingProduct ? '/api/admin/products' : '/api/admin/products';
       const method = editingProduct ? 'PUT' : 'POST';
+
+      if (editingProduct) {
+        submitData.append('id', editingProduct.id);
+        if (imageFile) {
+          submitData.append('previousImage', editingProduct.image);
+        }
+      }
 
       const res = await fetch(url, {
         method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: submitData,
       });
 
       if (!res.ok) {
@@ -133,6 +133,7 @@ export default function AdminDashboard() {
       }
 
       setShowModal(false);
+      setImageFile(null);
       loadData();
     } catch (err) {
       alert('Error al guardar producto');
@@ -237,12 +238,12 @@ export default function AdminDashboard() {
               </div>
               <div style={{ marginBottom: '1rem' }}>
                 <label style={{ display: 'block', marginBottom: '0.5rem', fontWeight: '500' }}>Imagen</label>
-                <input type="file" ref={fileInputRef} onChange={handleImageUpload} accept="image/jpeg,image/png,image/gif,image/webp" style={{ marginBottom: '0.5rem' }} />
-                {uploading && <span>Subiendo...</span>}
+                <input type="file" ref={fileInputRef} onChange={handleImageChange} accept="image/jpeg,image/png,image/gif,image/webp" style={{ marginBottom: '0.5rem' }} />
+                {imageFile && <span style={{ fontSize: '0.875rem', color: '#666' }}>Nueva imagen seleccionada</span>}
                 {formData.image && (
                   <div style={{ marginTop: '0.5rem' }}>
                     <img src={formData.image} alt="Preview" style={{ width: '100px', height: '100px', objectFit: 'cover', borderRadius: '4px' }} />
-                    <button type="button" onClick={() => setFormData((p) => ({ ...p, image: '' }))} style={{ display: 'block', marginTop: '0.25rem', background: '#e74c3c', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer' }}>Eliminar</button>
+                    <button type="button" onClick={() => { setFormData((p) => ({ ...p, image: '' })); setImageFile(null); }} style={{ display: 'block', marginTop: '0.25rem', background: '#e74c3c', color: 'white', border: 'none', padding: '0.25rem 0.5rem', borderRadius: '4px', cursor: 'pointer' }}>Eliminar</button>
                   </div>
                 )}
               </div>
